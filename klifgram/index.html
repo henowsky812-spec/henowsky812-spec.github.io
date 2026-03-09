@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клифграм — вход</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 10%, #1e2b3f, #0e141f 80%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            padding: 16px;
+        }
+
+        /* анимированные смайлы на фоне */
+        .floating-emoji {
+            position: absolute;
+            font-size: clamp(1.8rem, 6vw, 4rem);
+            user-select: none;
+            pointer-events: none;
+            opacity: 0.15;
+            animation: floatAround 18s infinite ease-in-out;
+            z-index: 0;
+            filter: drop-shadow(0 0 8px rgba(100, 180, 255, 0.3));
+        }
+
+        @keyframes floatAround {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(25px, -35px) rotate(8deg) scale(1.1); }
+            50% { transform: translate(-20px, 30px) rotate(-5deg) scale(0.95); }
+            75% { transform: translate(15px, 25px) rotate(3deg) scale(1.05); }
+            100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+        }
+
+        .floating-emoji.slow {
+            animation: floatSlow 24s infinite alternate;
+        }
+        @keyframes floatSlow {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.1; }
+            100% { transform: translate(40px, -60px) scale(1.3); opacity: 0.25; }
+        }
+
+        .floating-emoji.fast {
+            animation: floatFast 12s infinite reverse;
+        }
+        @keyframes floatFast {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(15deg) translate(-30px, 20px); }
+        }
+
+        /* основной контейнер входа */
+        .welcome-wrapper {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(26, 32, 42, 0.75);
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 56px;
+            border: 1px solid rgba(120, 170, 240, 0.25);
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(210, 230, 255, 0.1) inset, 0 0 40px rgba(0, 160, 255, 0.2);
+            padding: 44px 36px;
+            position: relative;
+            z-index: 20;
+            transition: transform 0.3s ease, box-shadow 0.4s;
+            color: #eef4ff;
+        }
+
+        .welcome-wrapper:hover {
+            box-shadow: 0 35px 70px -15px #000c1a, 0 0 0 1px rgba(130, 190, 255, 0.3) inset;
+            transform: scale(1.01);
+        }
+
+        /* шапка с логотипом */
+        .cliff-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(145deg, #c0e0ff, #7bb5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 6px #00000050);
+        }
+
+        .cliff-header span {
+            font-size: 52px;
+            -webkit-text-fill-color: initial;
+            color: #ffe88c;
+            text-shadow: 0 0 15px #ffb347;
+            animation: softGlow 3s infinite;
+        }
+
+        @keyframes softGlow {
+            0% { text-shadow: 0 0 10px #ffbf5e, 0 0 20px #ff9f2e; }
+            50% { text-shadow: 0 0 20px #ffe27a, 0 0 40px #ffb347; }
+            100% { text-shadow: 0 0 10px #ffbf5e, 0 0 20px #ff9f2e; }
+        }
+
+        .subhead {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 400;
+            color: #b6d0f0;
+            margin-bottom: 36px;
+            background: rgba(0, 30, 60, 0.3);
+            padding: 10px 20px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #3d5a82;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* кнопки входа */
+        .login-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin: 32px 0 24px;
+        }
+
+        .login-btn {
+            background: rgba(38, 48, 68, 0.8);
+            border: 1px solid #4a6185;
+            padding: 18px 24px;
+            border-radius: 100px;
+            font-size: 20px;
+            font-weight: 500;
+            color: #ecf3ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 8px 14px -6px #00000060;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+            z-index: 0;
+        }
+
+        .login-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .login-btn:hover {
+            background: rgba(48, 68, 100, 0.9);
+            border-color: #7fa4dd;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 16px 28px -10px #002856;
+        }
+
+        .login-btn:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .login-btn span, .login-btn i {
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-btn i {
+            font-size: 28px;
+            filter: drop-shadow(0 0 5px currentColor);
+        }
+
+        .guest-btn {
+            background: rgba(30, 35, 45, 0.6);
+            border: 1px solid #5f739b;
+            color: #d0e2ff;
+            margin-top: 8px;
+            font-size: 18px;
+            padding: 16px;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #7c93b5;
+            font-size: 15px;
+            margin: 12px 0 8px;
+        }
+        .divider-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #5b739b, transparent);
+            flex: 1;
+        }
+
+        .phone-input-wrapper {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 60px;
+            border: 1px solid #415d88;
+            display: flex;
+            align-items: center;
+            padding: 4px 4px 4px 24px;
+            margin-bottom: 10px;
+            transition: 0.2s;
+        }
+        .phone-input-wrapper:focus-within {
+            border-color: #95bbff;
+            box-shadow: 0 0 0 3px rgba(70, 130, 230, 0.4);
+        }
+        .phone-input-wrapper select {
+            background: transparent;
+            border: none;
+            color: #d0e2fc;
+            font-size: 20px;
+            font-weight: 500;
+            outline: none;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+        .phone-input-wrapper input {
+            background: transparent;
+            border: none;
+            padding: 18px 10px 18px 0;
+            font-size: 20px;
+            color: white;
+            width: 100%;
+            outline: none;
+        }
+        .phone-input-wrapper input::placeholder {
+            color: #7f95bb;
+            font-weight: 300;
+            font-size: 18px;
+        }
+
+        .terms-note {
+            text-align: center;
+            font-size: 14px;
+            color: #8da3cb;
+            margin-top: 32px;
+            border-top: 1px dashed #3b5075;
+            padding-top: 24px;
+        }
+
+        .terms-note a {
+            color: #b3d0ff;
+            text-decoration: none;
+            border-bottom: 1px dotted;
+        }
+
+        .live-emoji-strip {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            font-size: 42px;
+            margin: 40px 0 20px;
+            filter: drop-shadow(0 8px 18px #001e3c);
+            flex-wrap: wrap;
+        }
+
+        .live-emoji-strip span {
+            display: inline-block;
+            animation: bounceEmoji 3s infinite;
+            transform-origin: center;
+            transition: transform 0.1s;
+            cursor: default;
+        }
+
+        .live-emoji-strip span:nth-child(1) { animation-delay: 0s; }
+        .live-emoji-strip span:nth-child(2) { animation-delay: 0.4s; }
+        .live-emoji-strip span:nth-child(3) { animation-delay: 0.8s; }
+        .live-emoji-strip span:nth-child(4) { animation-delay: 1.2s; }
+        .live-emoji-strip span:nth-child(5) { animation-delay: 1.6s; }
+        .live-emoji-strip span:nth-child(6) { animation-delay: 2.0s; }
+        .live-emoji-strip span:nth-child(7) { animation-delay: 2.4s; }
+
+        @keyframes bounceEmoji {
+            0% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-15px) rotate(8deg) scale(1.2); }
+            40% { transform: translateY(0) rotate(-2deg); }
+            60% { transform: translateY(-7px) rotate(3deg) scale(1.1); }
+            80% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+
+        .magic-emoji {
+            font-size: 76px;
+            text-align: center;
+            line-height: 1;
+            margin: 15px 0 0;
+            transition: transform 0.2s;
+            filter: drop-shadow(0 0 20px #fcb43f);
+            animation: wobble 5s infinite;
+        }
+        @keyframes wobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            10% { transform: rotate(5deg) scale(1.1); }
+            20% { transform: rotate(-5deg) scale(1.1); }
+            30% { transform: rotate(3deg) scale(1.05); }
+            40% { transform: rotate(-3deg) scale(1.02); }
+            50% { transform: rotate(0deg) scale(1); }
+        }
+
+        .cliff-version {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            color: #6b88af;
+            font-size: 14px;
+        }
+
+        .code-screen {
+            display: none;
+        }
+        .code-screen.active {
+            display: block;
+        }
+        .code-inputs {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .code-digit {
+            width: 60px;
+            height: 70px;
+            background: #1e2c3f;
+            border: 2px solid #4f74b0;
+            border-radius: 20px;
+            color: white;
+            font-size: 32px;
+            text-align: center;
+            outline: none;
+        }
+        .code-digit:focus {
+            border-color: #95bbff;
+            box-shadow: 0 0 0 3px rgba(70, 130, 230, 0.4);
+        }
+        .info-text {
+            text-align: center;
+            color: #b0caf0;
+            margin: 20px 0;
+            font-size: 16px;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #8da9d9;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .welcome-wrapper { padding: 32px 20px; border-radius: 40px; }
+            .login-btn { padding: 16px; font-size: 18px; }
+            .live-emoji-strip { gap: 12px; font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- фоновые эмодзи -->
+    <div class="floating-emoji" style="top: 12%; left: 8%;">😎</div>
+    <div class="floating-emoji slow" style="top: 75%; left: 15%;">🚀</div>
+    <div class="floating-emoji fast" style="top: 20%; left: 88%;">⭐</div>
+    <div class="floating-emoji" style="top: 45%; left: 22%;">🌈</div>
+    <div class="floating-emoji slow" style="top: 82%; left: 92%;">🍑</div>
+    <div class="floating-emoji fast" style="top: 60%; left: 70%;">💎</div>
+    <div class="floating-emoji" style="top: 30%; left: 45%;">👾</div>
+    <div class="floating-emoji slow" style="top: 55%; left: 10%;">🐸</div>
+    <div class="floating-emoji" style="top: 88%; left: 35%;">🧢</div>
+    <div class="floating-emoji fast" style="top: 7%; left: 65%;">💬</div>
+    <div class="floating-emoji" style="top: 40%; left: 80%;">🔥</div>
+    <div class="floating-emoji slow" style="top: 70%; left: 50%;">⭐</div>
+
+    <!-- основной блок входа -->
+    <div class="welcome-wrapper" id="welcomeWrapper">
+        <div class="cliff-header">
+            <span>⛰️</span> Клифграм
+        </div>
+        <div class="subhead">
+            вход в скалу общения
+        </div>
+
+        <!-- смайлы -->
+        <div class="live-emoji-strip">
+            <span>😊</span>
+            <span>🤑</span>
+            <span>😎</span>
+            <span>🥸</span>
+            <span>🤩</span>
+            <span>😍</span>
+            <span>🔥</span>
+        </div>
+
+        <!-- магический смайл -->
+        <div class="magic-emoji" id="magicEmoji">😶‍🌫️</div>
+
+        <!-- Экран ввода номера -->
+        <div id="phoneScreen">
+            <div class="login-grid">
+                <div class="phone-input-wrapper">
+                    <select id="countryCode">
+                        <option value="+7">🇷🇺 +7</option>
+                        <option value="+1">🇺🇸 +1</option>
+                        <option value="+44">🇬🇧 +44</option>
+                    </select>
+                    <input type="tel" id="phoneNumber" placeholder="999 888-77-66" value="9031234567">
+                </div>
+
+                <button class="login-btn" id="loginPhoneBtn">
+                    <i>📱</i><span>Войти по номеру</span>
+                </button>
+
+                <div class="divider">
+                    <span class="divider-line"></span>
+                    <span>или</span>
+                    <span class="divider-line"></span>
+                </div>
+
+                <button class="login-btn" id="loginGoogleBtn">
+                    <i style="color: #EA4335;">G</i><span>Google</span>
+                </button>
+
+                <button class="login-btn" id="loginAppleBtn">
+                    <i style="color: #ffffff;"></i><span>Apple ID</span>
+                </button>
+
+                <button class="login-btn guest-btn" id="loginGuestBtn">
+                    <i>👤</i><span>Войти как гость</span>
+                </button>
+            </div>
+
+            <div class="cliff-version">
+                <span>⚙️ web3 вход</span>
+                <span>🔐 кошелёк Cliff</span>
+            </div>
+
+            <div class="terms-note">
+                🌐 продолжая, вы принимаете <a href="#">условия Клифграма</a> и <a href="#">политику NFT</a>
+            </div>
+        </div>
+
+        <!-- Экран ввода кода -->
+        <div id="codeScreen" style="display: none;">
+            <div class="info-text">Введите код из SMS</div>
+            <div class="info-text" style="font-size: 14px;">(тестовый режим: любой номер, код 123456)</div>
+            <div class="code-inputs">
+                <input type="text" class="code-digit" maxlength="1" inputmode="numeric">
+                <input type="text" class="code-digit" maxlength="1" inputmode="numeric">
+                <input type="text" class="code-digit" maxlength="1" inputmode="numeric">
+                <input type="text" class="code-digit" maxlength="1" inputmode="numeric">
+                <input type="text" class="code-digit" maxlength="1" inputmode="numeric">
+                <input type="text" class="code-digit" maxlength="1" inputmode="numeric">
+            </div>
+            <button class="login-btn" id="verifyCodeBtn" style="margin-top: 20px;">
+                <i>✅</i><span>Подтвердить</span>
+            </button>
+            <div class="back-link" id="backToPhoneBtn">← Назад</div>
+        </div>
+    </div>
+
+    <!-- уведомление -->
+    <div id="toast" style="position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) scale(0.9); background: rgba(20, 30, 45, 0.95); backdrop-filter: blur(12px); padding: 16px 32px; border-radius: 60px; border: 1px solid #4f74b0; color: white; font-size: 18px; box-shadow: 0 20px 40px black; opacity: 0; transition: 0.2s; z-index: 999; pointer-events: none;"></div>
+
+    <script>
+        (function() {
+            // Магический смайл
+            const magic = document.getElementById('magicEmoji');
+            const emojiList = ['😎', '🚀', '⭐', '🌈', '🍑', '💎', '👾', '🐸', '🧢', '💬', '🔥', '😶‍🌫️', '😍', '🥳', '😏', '🤯', '👽', '💀', '🫅', '🦊'];
+            let idx = 0;
+            setInterval(() => {
+                idx = (idx + 1) % emojiList.length;
+                magic.innerText = emojiList[idx];
+            }, 2600);
+            magic.addEventListener('mouseenter', () => {
+                magic.innerText = emojiList[Math.floor(Math.random() * emojiList.length)];
+                magic.style.transform = 'scale(1.3) rotate(5deg)';
+            });
+            magic.addEventListener('mouseleave', () => {
+                magic.style.transform = 'scale(1) rotate(0deg)';
+            });
+
+            // Элементы
+            const phoneScreen = document.getElementById('phoneScreen');
+            const codeScreen = document.getElementById('codeScreen');
+            const loginPhoneBtn = document.getElementById('loginPhoneBtn');
+            const verifyBtn = document.getElementById('verifyCodeBtn');
+            const backBtn = document.getElementById('backToPhoneBtn');
+            const phoneInput = document.getElementById('phoneNumber');
+            const countryCode = document.getElementById('countryCode');
+            const toast = document.getElementById('toast');
+
+            // Уведомления
+            function showToast(text, isSuccess = true) {
+                toast.textContent = text;
+                toast.style.background = isSuccess ? 'rgba(25, 80, 50, 0.95)' : 'rgba(120, 30, 30, 0.95)';
+                toast.style.borderColor = isSuccess ? '#6fc48c' : '#ff7b7b';
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(-50%) scale(1)';
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(-50%) scale(0.9)';
+                }, 3000);
+            }
+
+            // Отправка кода
+            loginPhoneBtn.addEventListener('click', () => {
+                const phone = phoneInput.value.trim();
+                if (!phone) {
+                    showToast('❌ Введите номер', false);
+                    return;
+                }
+                phoneScreen.style.display = 'none';
+                codeScreen.style.display = 'block';
+                showToast(`📱 Код 123456 отправлен на ${countryCode.value}${phone}`, true);
+            });
+
+            // Проверка кода
+            verifyBtn.addEventListener('click', () => {
+                const digits = [...document.querySelectorAll('.code-digit')].map(i => i.value).join('');
+                if (digits === '123456') {
+                    showToast('✅ Успешный вход!', true);
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                } else {
+                    showToast('❌ Неверный код', false);
+                }
+            });
+
+            // Назад
+            backBtn.addEventListener('click', () => {
+                codeScreen.style.display = 'none';
+                phoneScreen.style.display = 'block';
+                document.querySelectorAll('.code-digit').forEach(i => i.value = '');
+            });
+
+            // Автопереход по полям кода
+            document.querySelectorAll('.code-digit').forEach((input, index, arr) => {
+                input.addEventListener('input', () => {
+                    if (input.value && index < arr.length - 1) {
+                        arr[index + 1].focus();
+                    }
+                    const allFilled = [...arr].every(i => i.value.length === 1);
+                    if (allFilled) {
+                        setTimeout(() => verifyBtn.click(), 200);
+                    }
+                });
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !input.value && index > 0) {
+                        arr[index - 1].focus();
+                    }
+                });
+            });
+
+            // Демо-входы
+            document.getElementById('loginGoogleBtn').addEventListener('click', () => {
+                showToast('🔐 Вход через Google (демо)', true);
+                setTimeout(() => window.location.href = 'dashboard.html', 1500);
+            });
+            document.getElementById('loginAppleBtn').addEventListener('click', () => {
+                showToast('🍏 Вход через Apple ID', true);
+                setTimeout(() => window.location.href = 'dashboard.html', 1500);
+            });
+            document.getElementById('loginGuestBtn').addEventListener('click', () => {
+                showToast('👤 Вход как гость', true);
+                setTimeout(() => window.location.href = 'dashboard.html', 1500);
+            });
+
+            // Enter в поле номера
+            phoneInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') loginPhoneBtn.click();
+            });
+        })();
+    </script>
+</body>
+</html>

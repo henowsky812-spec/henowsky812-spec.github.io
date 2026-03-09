@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клифграм — полная версия</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { height: 100vh; background: linear-gradient(145deg, #0a0b0e 0%, #13151b 100%); display: flex; justify-content: center; align-items: center; padding: 10px; overflow: hidden; }
+        .app-wrapper { width: 1440px; max-width: 100%; height: 960px; max-height: 98vh; background-color: #1c1e24; border-radius: 32px; box-shadow: 0 25px 50px -8px rgba(0,0,0,0.8); display: flex; overflow: hidden; }
+        .sidebar { width: 360px; background-color: #1b1d23; border-right: 1px solid #2c2f3a; display: flex; flex-direction: column; color: #eceff4; height: 100%; overflow: hidden; }
+        .sidebar-header { padding: 20px 16px 14px; font-weight: 700; font-size: 26px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #2b2f3a; background: #1a1c22; flex-shrink: 0; }
+        .balance-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #20232b; border-bottom: 1px solid #30333e; font-size: 15px; color: #ffd966; flex-shrink: 0; }
+        .balance-item { display: flex; align-items: center; gap: 6px; background: #2d3445; padding: 5px 14px; border-radius: 40px; }
+        .live-time { background: #262c38; padding: 4px 12px; border-radius: 40px; font-family: monospace; color: #b7e0ff; }
+        .user-badge { background: #1e3347; padding: 4px 10px; border-radius: 40px; color: #9ad0ff; }
+        .nav-tabs { display: flex; padding: 10px; gap: 6px; border-bottom: 1px solid #2b2e3a; flex-wrap: wrap; flex-shrink: 0; background: #1b1d23; }
+        .nav-tab { flex: 1; background: #262b35; border: none; color: #9aa9bb; padding: 8px 2px; border-radius: 40px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .nav-tab.active { background: #3d4355; color: white; }
+        .tab-content { flex: 1; overflow-y: auto; padding: 14px 10px; scrollbar-width: thin; }
+        .tab-pane { display: none; flex-direction: column; }
+        .tab-pane.active { display: flex; }
+
+        /* инвентарь */
+        .inventory-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+        .inv-card { background: #242832; border-radius: 24px; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; background-image: radial-gradient(circle at 30% 20%, #3f4b66, #1d232f); border: 2px solid transparent; cursor: pointer; position: relative; }
+        .inv-card.rented { border-color: #ffaa33; box-shadow: 0 0 15px #ffaa3350; }
+        .inv-card:hover { border-color: #7a95c0; }
+        .inv-emoji { font-size: 42px; }
+        .inv-name { font-weight: 600; font-size: 14px; color: white; }
+        .inv-type { font-size: 11px; color: #aac8ff; background: #1e2a46; padding: 4px 12px; border-radius: 40px; }
+        .rent-badge { position: absolute; top: 5px; right: 5px; background: #ffaa33; color: black; font-size: 10px; padding: 2px 6px; border-radius: 20px; font-weight: bold; }
+
+        /* маркет */
+        .market-grid { display: flex; flex-direction: column; gap: 8px; }
+        .market-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: #242832; cursor: pointer; border: 1px solid transparent; }
+        .market-item:hover { background: #2d323f; border-color: #40536e; }
+        .avatar-placeholder { width: 48px; height: 48px; background: linear-gradient(145deg, #2b4b6e, #16324b); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+
+        /* админка */
+        .admin-panel { background: #22252f; border-radius: 24px; padding: 18px; border: 1px solid #38435a; }
+        .admin-field { margin-bottom: 16px; }
+        .admin-field label { display: block; font-size: 13px; color: #b6c7e0; margin-bottom: 5px; }
+        .admin-field input, .admin-field select { width: 100%; background: #2d3441; border: 1px solid #47546b; color: white; padding: 12px 16px; border-radius: 40px; }
+        .btn-admin { background: #3d6390; border: none; color: white; padding: 14px; border-radius: 40px; width: 100%; font-weight: 700; cursor: pointer; }
+
+        .main-panel { flex: 1; display: flex; flex-direction: column; background-color: #1c1f26; height: 100%; overflow: hidden; }
+        .chat-header { padding: 14px 24px; background: #1a1d24; border-bottom: 1px solid #2b303b; display: flex; justify-content: space-between; color: white; flex-shrink: 0; }
+        .chat-messages { flex: 1; padding: 26px; overflow-y: auto; background: #171a21; }
+        .message { max-width: 65%; padding: 14px 18px; border-radius: 24px; background: #2a2f3b; color: white; margin-bottom: 10px; }
+        .message.own { background: #1f4b7c; margin-left: auto; }
+        .chat-input-area { padding: 20px 26px; background: #1a1d24; display: flex; gap: 18px; border-top: 1px solid #2b303b; flex-shrink: 0; }
+        .chat-input-area input { flex: 1; background: #262d39; border: 1px solid #3f485b; border-radius: 40px; padding: 16px 22px; color: white; }
+        .chat-input-area button { background: #1e4f82; border: none; color: white; padding: 0 28px; border-radius: 40px; cursor: pointer; }
+
+        /* профиль и настройки */
+        .profile-panel { background: #1a1e26; height: 100%; padding: 26px; overflow-y: auto; color: white; }
+        .profile-avatar-large { width: 130px; height: 130px; background: linear-gradient(145deg, #365e83, #1a3450); border-radius: 50%; margin: 10px auto 25px; display: flex; align-items: center; justify-content: center; font-size: 72px; border: 4px solid #4e7fae; }
+        .profile-field { margin-bottom: 22px; }
+        .profile-field input { width: 100%; background: #2a313e; border: 1px solid #43516b; border-radius: 40px; padding: 16px 20px; color: white; }
+        .settings-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid #334055; }
+        .toggle-switch { width: 50px; height: 28px; background: #3f485b; border-radius: 40px; position: relative; cursor: pointer; }
+        .toggle-switch.active { background: #3f8fe0; }
+        .toggle-switch::after { content: ''; width: 24px; height: 24px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: 0.15s; }
+        .toggle-switch.active::after { left: 24px; }
+
+        /* рейтинг */
+        .rating-container { background: #222732; border-radius: 28px; padding: 20px; margin-bottom: 20px; }
+        .rating-header { display: flex; justify-content: space-between; color: #ffd966; font-weight: 600; margin-bottom: 16px; }
+        .rating-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #3a4155; }
+        .rating-pos { width: 30px; font-weight: 700; color: #b0c6ff; }
+        .rating-avatar { width: 40px; height: 40px; background: #2d405b; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .rating-info { flex: 1; }
+        .rating-name { font-weight: 600; color: white; }
+        .rating-stats { font-size: 12px; color: #9aafcf; }
+        .rating-score { font-weight: 700; color: #ffd966; }
+
+        /* модальное окно */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: #262e3c; padding: 30px; border-radius: 48px; width: 450px; color: white; border: 1px solid #5f7bb0; }
+        .modal-content input, .modal-content select { width: 100%; background: #1e2533; border: 1px solid #4f658d; padding: 14px; border-radius: 40px; color: white; margin: 12px 0; }
+        .modal-buttons { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+        .modal-button { background: #3c5780; border: none; color: white; padding: 12px 24px; border-radius: 40px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="app-wrapper">
+    <div class="sidebar">
+        <div class="sidebar-header"><span>Клифграм</span> ⛓️</div>
+        <div class="balance-row">
+            <div class="balance-item"><span>⭐</span> <span id="starBalance">1250</span></div>
+            <div class="balance-item"><span>💎</span> <span id="tonBalance">45.5</span></div>
+            <span class="live-time" id="liveClock">22:14:05</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 16px; background:#1e2129;">
+            <span class="user-badge" id="userRoleBadge">👤 Пользователь</span>
+            <span class="user-badge" id="premiumBadge">⏳ Premium: нет</span>
+        </div>
+        <div class="nav-tabs" id="sidebarTabs">
+            <button class="nav-tab active" data-tab="chats">💬 Чаты</button>
+            <button class="nav-tab" data-tab="inventory">🎒 Инвентарь</button>
+            <button class="nav-tab" data-tab="market">🛒 Маркет</button>
+            <button class="nav-tab" data-tab="rating">🏆 Рейтинг</button>
+            <!-- Кнопка админа будет добавлена динамически, если номер +79999999999 -->
+        </div>
+        <div class="tab-content" id="tabContent">
+            <div class="tab-pane active" id="tabChats">
+                <div style="padding:6px 0;">Недавние диалоги</div>
+                <ul class="chat-list" id="chatList">
+                    <li class="chat-item" data-chat="Марьяна" data-avatar="🦊"><div class="avatar-placeholder">🦊</div><div><h4>Марьяна</h4><p>Привет!</p></div></li>
+                    <li class="chat-item" data-chat="NFT Shop" data-avatar="🤖"><div class="avatar-placeholder">🤖</div><div><h4>NFT Shop</h4><p>Кепка в наличии</p></div></li>
+                    <li class="chat-item" data-chat="Пепа Фрог" data-avatar="🐸"><div class="avatar-placeholder">🐸</div><div><h4>Пепа Фрог</h4><p>Pepe the frog</p></div></li>
+                </ul>
+            </div>
+            <div class="tab-pane" id="tabInventory">
+                <h3>🎒 Мой инвентарь</h3>
+                <div class="inventory-grid" id="inventoryGrid"></div>
+            </div>
+            <div class="tab-pane" id="tabMarket">
+                <h3>🛒 Маркет</h3>
+                <div style="margin-bottom:12px; display:flex; gap:8px;">
+                    <button class="btn-admin" id="createNftUsernameBtn" style="padding:10px;">➕ NFT-юзер</button>
+                </div>
+                <div class="market-grid" id="marketGrid"></div>
+            </div>
+            <div class="tab-pane" id="tabRating">
+                <div class="rating-container">
+                    <div class="rating-header">
+                        <span>🏆 Рейтинг пользователей</span>
+                        <span>⭐ репутация</span>
+                    </div>
+                    <div id="ratingList"></div>
+                </div>
+            </div>
+            <!-- Админ панель будет вставлена сюда динамически -->
+        </div>
+    </div>
+
+    <div class="main-panel">
+        <div class="chat-header">
+            <span id="currentChatName">💬 Марьяна</span>
+            <div><span id="showProfileBtn">👤 Профиль</span> <span id="showSettingsBtn" style="margin-left:20px;">⚙️</span></div>
+        </div>
+        <div id="dynamicMain" style="display: flex; flex-direction: column; height: 100%; overflow: hidden;">
+            <div class="chat-messages" id="chatMessagesContainer">
+                <div class="message">Привет!</div>
+                <div class="message own">Как дела?</div>
+            </div>
+            <div class="chat-input-area">
+                <input id="messageInput" placeholder="Сообщение...">
+                <button id="sendMessageBtn">➤</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно передачи/продажи/аренды -->
+<div id="transferModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Действие с предметом</h3>
+        <p id="modalItemInfo"></p>
+        <select id="rentalPeriod">
+            <option value="1">1 день (10 ⭐)</option>
+            <option value="7">7 дней (60 ⭐)</option>
+            <option value="30">30 дней (200 ⭐)</option>
+        </select>
+        <input type="text" id="modalTarget" placeholder="@username или номер" value="@friend">
+        <div>
+            <label><input type="radio" name="transferType" value="rent" checked> Арендовать</label>
+            <label><input type="radio" name="transferType" value="sell"> Продать</label>
+            <label><input type="radio" name="transferType" value="give"> Передать</label>
+        </div>
+        <div id="priceField">
+            <input type="number" id="modalPrice" placeholder="Цена в ⭐" value="100">
+        </div>
+        <div class="modal-buttons">
+            <button class="modal-button" id="modalCancel">Отмена</button>
+            <button class="modal-button" id="modalConfirm">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== НОМЕР ТЕКУЩЕГО ПОЛЬЗОВАТЕЛЯ (для теста меняйте здесь) ==========
+        const CURRENT_USER_PHONE = '+79999999999'; // АДМИН
+        // const CURRENT_USER_PHONE = '+79261112233'; // ОБЫЧНЫЙ (раскомментируйте для теста)
+
+        // ========== ДАННЫЕ ПОЛЬЗОВАТЕЛЯ ==========
+        const currentUser = {
+            phone: CURRENT_USER_PHONE,
+            username: CURRENT_USER_PHONE === '+79999999999' ? '@pavel_d' : '@anna',
+            stars: CURRENT_USER_PHONE === '+79999999999' ? 1250 : 300,
+            tons: CURRENT_USER_PHONE === '+79999999999' ? 45.5 : 12,
+            premium: CURRENT_USER_PHONE === '+79999999999' ? '30d' : 'none',
+            anonymousNumbers: CURRENT_USER_PHONE === '+79999999999' 
+                ? ['+888 123 4567', '+888 765 4321']
+                : ['+888 999 1122'],
+            nfts: CURRENT_USER_PHONE === '+79999999999'
+                ? [
+                    { emoji: '🐸', name: 'Pepe #114', type: 'nft', rarity: 'le rare', rented: false },
+                    { emoji: '🧢', name: 'Durov Cap #4', type: 'nft', rarity: 'legendary', rented: false },
+                    { emoji: '🍑', name: 'Peach #88', type: 'nft', rarity: 'epic', rented: false }
+                  ]
+                : [
+                    { emoji: '🐸', name: 'Pepe #12', type: 'nft', rarity: 'common', rented: false }
+                  ],
+            nftUsernames: CURRENT_USER_PHONE === '+79999999999'
+                ? [
+                    { emoji: '👑', name: '@king', type: 'nft_username', rented: false },
+                    { emoji: '💎', name: '@crypto', type: 'nft_username', rented: false }
+                  ]
+                : [],
+            settings: {
+                incognito: false,
+                doNotDisturb: false
+            }
+        };
+
+        // База пользователей (для админки)
+        const usersDB = new Map();
+        usersDB.set('+79999999999', currentUser);
+        usersDB.set('+79261112233', {
+            phone: '+79261112233',
+            username: '@anna',
+            stars: 300,
+            tons: 12,
+            premium: 'none',
+            anonymousNumbers: [],
+            nfts: [{ emoji: '🐸', name: 'Pepe #12', rarity: 'common', rented: false }],
+            nftUsernames: []
+        });
+
+        // Маркет (продажа + аренда)
+        let marketItems = [
+            { type: 'nft', emoji: '🐸', name: 'Pepe #21', price: 150, seller: '@anna', action: 'sell' },
+            { type: 'nft_username', emoji: '🌟', name: '@moon', price: 500, seller: '@bot', action: 'sell' },
+            { type: 'anonymous', emoji: '📱', name: '+888 999 1122', price: 300, seller: '@system', action: 'sell' },
+            { type: 'nft', emoji: '🐉', name: 'Dragon #7', price: 30, seller: '@admin', action: 'rent', period: 7 }
+        ];
+
+        // Рейтинг
+        const ratingData = [
+            { pos: 1, name: '@pavel_d', avatar: '😎', stars: 1250, reputation: 9850 },
+            { pos: 2, name: '@anna', avatar: '🦊', stars: 980, reputation: 7200 },
+            { pos: 3, name: '@crypto_bot', avatar: '🤖', stars: 750, reputation: 5400 },
+            { pos: 4, name: '@pepe', avatar: '🐸', stars: 620, reputation: 4300 },
+            { pos: 5, name: '@cap', avatar: '🧢', stars: 500, reputation: 3100 }
+        ];
+
+        // ========== ДИНАМИЧЕСКОЕ ДОБАВЛЕНИЕ КНОПКИ АДМИНА ==========
+        const tabsContainer = document.getElementById('sidebarTabs');
+        if (currentUser.phone === '+79999999999') {
+            // Создаём кнопку админа
+            const adminTab = document.createElement('button');
+            adminTab.className = 'nav-tab';
+            adminTab.dataset.tab = 'admin';
+            adminTab.textContent = '🛠️ Админ';
+            tabsContainer.appendChild(adminTab);
+            
+            // Создаём панель админа
+            const tabContent = document.getElementById('tabContent');
+            const adminPane = document.createElement('div');
+            adminPane.className = 'tab-pane';
+            adminPane.id = 'tabAdmin';
+            adminPane.innerHTML = '<div id="adminPanelContent"></div>';
+            tabContent.appendChild(adminPane);
+        }
+
+        // ========== ФУНКЦИИ ==========
+        function refreshBalances() {
+            document.getElementById('starBalance').innerText = currentUser.stars;
+            document.getElementById('tonBalance').innerText = currentUser.tons.toFixed(1);
+            document.getElementById('premiumBadge').innerText = currentUser.premium === '30d' ? '⭐ Premium 30d' : 'Premium: нет';
+            document.getElementById('userRoleBadge').innerText = currentUser.phone === '+79999999999' ? '👑 Создатель' : '👤 Пользователь';
+        }
+
+        // Инвентарь
+        function renderInventory() {
+            const grid = document.getElementById('inventoryGrid');
+            let html = '';
+            [...currentUser.nfts, ...currentUser.nftUsernames, ...currentUser.anonymousNumbers.map(n => ({ emoji: '📱', name: n, type: 'anonymous' }))].forEach(item => {
+                const rentedClass = item.rented ? 'rented' : '';
+                html += `<div class="inv-card ${rentedClass}" data-type="${item.type || 'nft'}" data-name="${item.name}" data-emoji="${item.emoji}">
+                    <div class="inv-emoji">${item.emoji}</div>
+                    <div class="inv-name">${item.name}</div>
+                    <div class="inv-type">${item.rarity || item.type || 'nft'}</div>
+                    ${item.rented ? '<div class="rent-badge">📅 аренда</div>' : ''}
+                </div>`;
+            });
+            grid.innerHTML = html || '<div style="color:#aaa; padding:20px;">Инвентарь пуст</div>';
+            document.querySelectorAll('.inv-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const type = card.dataset.type;
+                    const name = card.dataset.name || card.innerText.split('\n')[1];
+                    const emoji = card.dataset.emoji || '📱';
+                    openTransferModal(type, name, emoji);
+                });
+            });
+        }
+
+        // Маркет
+        function renderMarket() {
+            const grid = document.getElementById('marketGrid');
+            let html = '';
+            marketItems.forEach((item, idx) => {
+                let emoji = item.emoji || '📦';
+                if (item.type === 'anonymous') emoji = '📱';
+                const actionText = item.action === 'rent' ? `📅 аренда ${item.period}дн` : '💰 покупка';
+                html += `<div class="market-item" data-index="${idx}">
+                    <div class="avatar-placeholder">${emoji}</div>
+                    <div style="flex:1;">
+                        <strong>${item.name}</strong><br>
+                        <span style="color:#9db6da;">⭐ ${item.price} • ${actionText} • ${item.seller}</span>
+                    </div>
+                    <button class="btn-admin" style="width:auto; padding:8px 16px;" onclick="window.buyMarketItem(${idx})">${item.action === 'rent' ? 'Арендовать' : 'Купить'}</button>
+                </div>`;
+            });
+            grid.innerHTML = html || '<div>Маркет пуст</div>';
+        }
+
+        // Рейтинг
+        function renderRating() {
+            const list = document.getElementById('ratingList');
+            let html = '';
+            ratingData.forEach(r => {
+                html += `<div class="rating-item">
+                    <div class="rating-pos">#${r.pos}</div>
+                    <div class="rating-avatar">${r.avatar}</div>
+                    <div class="rating-info">
+                        <div class="rating-name">${r.name}</div>
+                        <div class="rating-stats">⭐ ${r.stars} звёзд</div>
+                    </div>
+                    <div class="rating-score">${r.reputation}</div>
+                </div>`;
+            });
+            list.innerHTML = html;
+        }
+
+        // ========== МОДАЛКА ==========
+        let currentTransferItem = null;
+        const modal = document.getElementById('transferModal');
+        const modalConfirm = document.getElementById('modalConfirm');
+        const priceField = document.getElementById('priceField');
+        const rentalPeriod = document.getElementById('rentalPeriod');
+
+        window.openTransferModal = function(type, name, emoji) {
+            currentTransferItem = { type, name, emoji };
+            document.getElementById('modalItemInfo').innerText = `${emoji} ${name}`;
+            document.getElementById('modalTarget').value = '@friend';
+            document.querySelectorAll('input[name="transferType"]')[0].checked = true;
+            priceField.style.display = 'block';
+            modal.style.display = 'flex';
+        };
+
+        document.querySelectorAll('input[name="transferType"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                priceField.style.display = e.target.value !== 'give' ? 'block' : 'none';
+            });
+        });
+
+        modalConfirm.onclick = () => {
+            const type = document.querySelector('input[name="transferType"]:checked').value;
+            const target = document.getElementById('modalTarget').value.trim();
+            const price = parseInt(document.getElementById('modalPrice').value) || 100;
+            const period = parseInt(rentalPeriod.value) || 1;
+
+            if (type === 'give') {
+                alert(`✅ Передача ${currentTransferItem.name} -> ${target}`);
+                if (currentTransferItem.type === 'nft') currentUser.nfts = currentUser.nfts.filter(n => n.name !== currentTransferItem.name);
+                if (currentTransferItem.type === 'nft_username') currentUser.nftUsernames = currentUser.nftUsernames.filter(u => u.name !== currentTransferItem.name);
+                if (currentTransferItem.type === 'anonymous') currentUser.anonymousNumbers = currentUser.anonymousNumbers.filter(a => a !== currentTransferItem.name);
+            } else if (type === 'sell') {
+                marketItems.push({
+                    type: currentTransferItem.type,
+                    emoji: currentTransferItem.emoji,
+                    name: currentTransferItem.name,
+                    price: price,
+                    seller: currentUser.username,
+                    action: 'sell'
+                });
+                alert(`✅ Выставлено на продажу за ${price} ⭐`);
+                if (currentTransferItem.type === 'nft') currentUser.nfts = currentUser.nfts.filter(n => n.name !== currentTransferItem.name);
+                if (currentTransferItem.type === 'nft_username') currentUser.nftUsernames = currentUser.nftUsernames.filter(u => u.name !== currentTransferItem.name);
+                if (currentTransferItem.type === 'anonymous') currentUser.anonymousNumbers = currentUser.anonymousNumbers.filter(a => a !== currentTransferItem.name);
+                renderMarket();
+            } else if (type === 'rent') {
+                marketItems.push({
+                    type: currentTransferItem.type,
+                    emoji: currentTransferItem.emoji,
+                    name: currentTransferItem.name,
+                    price: price,
+                    seller: currentUser.username,
+                    action: 'rent',
+                    period: period
+                });
+                alert(`✅ Выставлено в аренду на ${period} дней за ${price} ⭐`);
+                if (currentTransferItem.type === 'nft') currentUser.nfts = currentUser.nfts.filter(n => n.name !== currentTransferItem.name);
+                if (currentTransferItem.type === 'nft_username') currentUser.nftUsernames = currentUser.nftUsernames.filter(u => u.name !== currentTransferItem.name);
+                if (currentTransferItem.type === 'anonymous') currentUser.anonymousNumbers = currentUser.anonymousNumbers.filter(a => a !== currentTransferItem.name);
+                renderMarket();
+            }
+            renderInventory();
+            modal.style.display = 'none';
+        };
+
+        document.getElementById('modalCancel').onclick = () => modal.style.display = 'none';
+
+        // ========== ПОКУПКА/АРЕНДА ==========
+        window.buyMarketItem = function(index) {
+            const item = marketItems[index];
+            if (!item) return;
+            if (currentUser.stars < item.price) { alert('❌ Недостаточно звёзд'); return; }
+            currentUser.stars -= item.price;
+
+            if (item.action === 'rent') {
+                if (item.type === 'nft') currentUser.nfts.push({ emoji: item.emoji, name: item.name, rarity: 'аренда', rented: true });
+                if (item.type === 'nft_username') currentUser.nftUsernames.push({ emoji: item.emoji, name: item.name, rented: true });
+                if (item.type === 'anonymous') currentUser.anonymousNumbers.push(item.name);
+                alert(`✅ Арендовано на ${item.period} дней`);
+            } else {
+                if (item.type === 'nft') currentUser.nfts.push({ emoji: item.emoji, name: item.name, rarity: 'куплено' });
+                if (item.type === 'nft_username') currentUser.nftUsernames.push({ emoji: item.emoji, name: item.name });
+                if (item.type === 'anonymous') currentUser.anonymousNumbers.push(item.name);
+                alert(`✅ Куплено ${item.name}`);
+            }
+            marketItems.splice(index, 1);
+            refreshBalances();
+            renderInventory();
+            renderMarket();
+        };
+
+        // ========== СОЗДАНИЕ NFT-ЮЗЕРНЕЙМА ==========
+        document.getElementById('createNftUsernameBtn')?.addEventListener('click', () => {
+            const name = prompt('Введите @username:');
+            if (!name?.startsWith('@')) { alert('Должен начинаться с @'); return; }
+            const emoji = prompt('Эмодзи:', '🌟');
+            const price = parseInt(prompt('Цена в ⭐ (0 = оставить себе):', '200')) || 0;
+            if (price > 0) {
+                marketItems.push({ type: 'nft_username', emoji: emoji || '🌟', name, price, seller: currentUser.username, action: 'sell' });
+                alert(`✅ Выставлено на маркет за ${price} ⭐`);
+            } else {
+                currentUser.nftUsernames.push({ emoji: emoji || '🌟', name, type: 'nft_username', rented: false });
+                renderInventory();
+            }
+            renderMarket();
+        });
+
+        // ========== НАСТРОЙКИ (инкогнито, не беспокоить) ==========
+        function renderSettings() {
+            document.getElementById('dynamicMain').innerHTML = `
+                <div class="profile-panel">
+                    <h2 style="margin-bottom:20px;">⚙️ Настройки</h2>
+                    <div class="settings-item">
+                        <span>🕶️ Режим инкогнито</span>
+                        <div class="toggle-switch ${currentUser.settings.incognito ? 'active' : ''}" id="incognitoToggle"></div>
+                    </div>
+                    <div class="settings-item">
+                        <span>🔕 Не беспокоить</span>
+                        <div class="toggle-switch ${currentUser.settings.doNotDisturb ? 'active' : ''}" id="dndToggle"></div>
+                    </div>
+                    <div class="settings-item">
+                        <span>👑 Премиум статус</span>
+                        <span>${currentUser.premium === '30d' ? 'Активен' : 'Неактивен'}</span>
+                    </div>
+                    <div class="settings-item">
+                        <span>📱 Анонимные номера</span>
+                        <span>${currentUser.anonymousNumbers.length}</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('incognitoToggle')?.addEventListener('click', function() {
+                this.classList.toggle('active');
+                currentUser.settings.incognito = this.classList.contains('active');
+                alert(`Режим инкогнито ${currentUser.settings.incognito ? 'включён' : 'выключен'}`);
+            });
+            document.getElementById('dndToggle')?.addEventListener('click', function() {
+                this.classList.toggle('active');
+                currentUser.settings.doNotDisturb = this.classList.contains('active');
+                alert(`Режим "Не беспокоить" ${currentUser.settings.doNotDisturb ? 'включён' : 'выключен'}`);
+            });
+        }
+
+        // ========== АДМИН ПАНЕЛЬ (только для +79999999999) ==========
+        function renderAdminPanel() {
+            if (currentUser.phone !== '+79999999999') return;
+            const container = document.getElementById('adminPanelContent');
+            if (!container) return;
+            container.innerHTML = `
+                <div class="admin-panel">
+                    <h3 style="color: #f5c48c;">🛡️ Админ. панель (создатель)</h3>
+                    <div class="admin-field">
+                        <label>Номер пользователя</label>
+                        <input type="text" id="adminPhone" value="+79261112233" placeholder="+79999999999">
+                    </div>
+                    <div class="admin-field">
+                        <label>Тип награды</label>
+                        <select id="adminRewardType">
+                            <option value="stars">⭐ Звёзды</option>
+                            <option value="tons">💎 Тоны</option>
+                            <option value="premium">👑 Премиум (30 дней)</option>
+                            <option value="anonymous">📱 Анонимный номер (+888)</option>
+                            <option value="nft">🎁 NFT подарок</option>
+                            <option value="nft_username">🔤 NFT-юзернейм</option>
+                        </select>
+                    </div>
+                    <div class="admin-field" id="adminAmountField">
+                        <label>Количество (звёзды/тоны)</label>
+                        <input type="number" id="adminAmount" value="100">
+                    </div>
+                    <div class="admin-field" id="adminNftField" style="display:none;">
+                        <label>Название NFT (с эмодзи)</label>
+                        <input type="text" id="adminNftName" value="🐸 Pepe #888">
+                    </div>
+                    <div class="admin-field" id="adminUsernameField" style="display:none;">
+                        <label>NFT-юзернейм</label>
+                        <input type="text" id="adminUsername" value="@diamond">
+                    </div>
+                    <button class="btn-admin" id="adminIssueBtn">🔥 Выдать</button>
+                    <div style="margin-top:16px; color:#aac8ff;" id="adminResult"></div>
+                </div>
+            `;
+
+            const typeSelect = document.getElementById('adminRewardType');
+            typeSelect.addEventListener('change', () => {
+                document.getElementById('adminAmountField').style.display = 
+                    (typeSelect.value === 'stars' || typeSelect.value === 'tons') ? 'block' : 'none';
+                document.getElementById('adminNftField').style.display = 
+                    typeSelect.value === 'nft' ? 'block' : 'none';
+                document.getElementById('adminUsernameField').style.display = 
+                    typeSelect.value === 'nft_username' ? 'block' : 'none';
+            });
+
+            document.getElementById('adminIssueBtn').addEventListener('click', () => {
+                const phone = document.getElementById('adminPhone').value.trim();
+                const type = typeSelect.value;
+                const resultDiv = document.getElementById('adminResult');
+
+                if (!phone) { resultDiv.innerText = '❌ Введите номер'; return; }
+
+                let user = usersDB.get(phone);
+                if (!user) {
+                    user = { phone, username: '@user_'+phone.slice(-4), stars:0, tons:0, premium:'none', anonymousNumbers:[], nfts:[], nftUsernames:[] };
+                    usersDB.set(phone, user);
+                }
+
+                if (type === 'stars') {
+                    const amount = parseInt(document.getElementById('adminAmount').value) || 100;
+                    user.stars += amount;
+                    resultDiv.innerText = `✅ Выдано ${amount} ⭐`;
+                } else if (type === 'tons') {
+                    const amount = parseInt(document.getElementById('adminAmount').value) || 10;
+                    user.tons += amount;
+                    resultDiv.innerText = `✅ Выдано ${amount} 💎`;
+                } else if (type === 'premium') {
+                    user.premium = '30d';
+                    resultDiv.innerText = `✅ Премиум 30д выдан`;
+                } else if (type === 'anonymous') {
+                    const newNum = '+888 ' + Math.floor(100+Math.random()*899) + ' ' + Math.floor(1000+Math.random()*9000);
+                    user.anonymousNumbers.push(newNum);
+                    resultDiv.innerText = `✅ Выдан номер ${newNum}`;
+                } else if (type === 'nft') {
+                    const nftName = document.getElementById('adminNftName').value;
+                    user.nfts.push({ emoji: nftName[0] || '🎁', name: nftName, rarity: 'admin' });
+                    resultDiv.innerText = `✅ Выдан NFT ${nftName}`;
+                } else if (type === 'nft_username') {
+                    const uname = document.getElementById('adminUsername').value;
+                    user.nftUsernames.push({ emoji: uname[0] || '@', name: uname, type: 'nft_username' });
+                    resultDiv.innerText = `✅ Выдан юзернейм ${uname}`;
+                }
+
+                if (phone === currentUser.phone) {
+                    Object.assign(currentUser, user);
+                    refreshBalances();
+                    renderInventory();
+                }
+            });
+        }
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        refreshBalances();
+        renderInventory();
+        renderMarket();
+        renderRating();
+
+        // Табы
+        const tabs = document.querySelectorAll('.nav-tab');
+        const panes = {
+            chats: document.getElementById('tabChats'),
+            inventory: document.getElementById('tabInventory'),
+            market: document.getElementById('tabMarket'),
+            rating: document.getElementById('tabRating')
+        };
+        if (currentUser.phone === '+79999999999') {
+            panes.admin = document.getElementById('tabAdmin');
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.dataset.tab;
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                Object.values(panes).forEach(p => p?.classList.remove('active'));
+                if (panes[target]) panes[target].classList.add('active');
+                if (target === 'admin') renderAdminPanel();
+                if (target === 'inventory') renderInventory();
+                if (target === 'market') renderMarket();
+                if (target === 'rating') renderRating();
+            });
+        });
+
+        // Часы
+        function updateClock() { document.getElementById('liveClock').innerText = new Date().toLocaleTimeString('ru-RU'); }
+        setInterval(updateClock,1000); updateClock();
+
+        // Профиль
+        document.getElementById('showProfileBtn').addEventListener('click', ()=>{
+            document.getElementById('dynamicMain').innerHTML = `
+                <div class="profile-panel">
+                    <div class="profile-avatar-large">😎</div>
+                    <div class="profile-field"><label>Юзернейм</label><input value="${currentUser.username}"></div>
+                    <div class="profile-field"><label>Анонимные номера</label><input value="${currentUser.anonymousNumbers.join(', ')}"></div>
+                </div>`;
+        });
+
+        // Настройки
+        document.getElementById('showSettingsBtn').addEventListener('click', renderSettings);
+
+        // Возврат к чату по двойному клику
+        document.querySelector('.chat-header').addEventListener('dblclick', ()=> location.reload());
+
+        // Отправка сообщений
+        document.getElementById('sendMessageBtn').addEventListener('click', ()=>{
+            const inp = document.getElementById('messageInput');
+            if (!inp.value.trim()) return;
+            const msg = document.createElement('div');
+            msg.className = 'message own'; msg.textContent = inp.value;
+            document.getElementById('chatMessagesContainer').appendChild(msg);
+            inp.value = '';
+        });
+
+        // Переключение чатов
+        document.querySelectorAll('.chat-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const name = item.dataset.chat;
+                document.getElementById('currentChatName').innerHTML = `💬 ${name}`;
+            });
+        });
+    })();
+</script>
+</body>
+</html>
